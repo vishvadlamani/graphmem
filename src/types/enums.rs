@@ -1,6 +1,7 @@
 #![allow(non_camel_case_types)]
 use serde::{Deserialize, Serialize};
 use std::convert::TryFrom;
+use std::fmt;
 
 /// Memory importance levels (0-10). Higher = slower decay / higher retrieval priority.
 ///
@@ -78,6 +79,21 @@ impl TryFrom<u8> for MemoryImportance {
             0 => Ok(MemoryImportance::EPHEMERAL),
             _ => Err("invalid MemoryImportance value"),
         }
+    }
+}
+
+impl fmt::Display for MemoryImportance {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        let s = match self {
+            MemoryImportance::CRITICAL => "CRITICAL",
+            MemoryImportance::VERY_HIGH => "VERY_HIGH",
+            MemoryImportance::HIGH => "HIGH",
+            MemoryImportance::MEDIUM => "MEDIUM",
+            MemoryImportance::LOW => "LOW",
+            MemoryImportance::VERY_LOW => "VERY_LOW",
+            MemoryImportance::EPHEMERAL => "EPHEMERAL",
+        };
+        write!(f, "{}", s)
     }
 }
 

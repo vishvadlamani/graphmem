@@ -1,6 +1,6 @@
+use crate::types::node::MemoryNode;
 use std::collections::{HashMap, HashSet};
 use std::time::{Duration, SystemTime};
-use crate::types::node::MemoryNode;
 
 /// Ranking algorithms for combining relevance signals.
 ///
@@ -160,9 +160,7 @@ impl Ranking {
         let recency = self._recency_score(node.accessed_at.into(), current_time, 168.0);
 
         // Safely convert `i64` access_count -> `i32` for _frequency_score
-        let access_count_i32 = node
-            .access_count
-            .clamp(i32::MIN as i64, i32::MAX as i64) as i32;
+        let access_count_i32 = node.access_count.clamp(i32::MIN as i64, i32::MAX as i64) as i32;
 
         // Calculate frequency (0-1)
         let frequency = self._frequency_score(access_count_i32, 50);
@@ -208,7 +206,9 @@ impl Ranking {
         current_time: SystemTime,
         half_life_hours: f64,
     ) -> f64 {
-        let duration: Duration = current_time.duration_since(accessed_at).unwrap_or_else(|_| Duration::from_secs(0));
+        let duration: Duration = current_time
+            .duration_since(accessed_at)
+            .unwrap_or_else(|_| Duration::from_secs(0));
 
         let hours = duration.as_secs_f64() / 3600.0;
         (-0.693_f64 * hours / half_life_hours).exp()
@@ -307,10 +307,8 @@ impl Ranking {
             }
         }
 
-        let mut result: Vec<(MemoryNode, f64)> = scores
-            .into_values()
-            .map(|s| (s.node, s.score))
-            .collect();
+        let mut result: Vec<(MemoryNode, f64)> =
+            scores.into_values().map(|s| (s.node, s.score)).collect();
 
         result.sort_by(|a, b| b.1.partial_cmp(&a.1).unwrap_or(std::cmp::Ordering::Equal));
         result
@@ -431,7 +429,11 @@ impl Ranking {
     /// overlap between the nodes.
     pub fn _entity_similarity(&self, a: &MemoryNode, b: &MemoryNode) -> f64 {
         // Type similarity
-        let type_sim = if a.entity_type == b.entity_type { 1.0 } else { 0.0 };
+        let type_sim = if a.entity_type == b.entity_type {
+            1.0
+        } else {
+            0.0
+        };
 
         // Alias overlap (Jaccard similarity)
         let aliases_a: &HashSet<String> = &a.aliases;

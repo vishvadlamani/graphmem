@@ -4,9 +4,9 @@ use regex::Regex;
 use std::collections::{HashMap, HashSet};
 use std::sync::Arc;
 
-/// Common stopwords to ignore in entity names
-///
-/// Resolved into a `HashSet<String>` at runtime.
+// Common stopwords to ignore in entity names
+//
+// Resolved into a `HashSet<String>` at runtime.
 lazy_static::lazy_static! {
     pub static ref ENTITY_STOPWORDS: HashSet<String> = {
         let words = vec![

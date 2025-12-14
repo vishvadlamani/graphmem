@@ -1,2 +1,2 @@
-mod ranking;
-mod semantic_search;
+pub mod ranking;
+pub mod semantic_search;

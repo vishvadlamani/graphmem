@@ -234,7 +234,7 @@ impl<'a> CommunityDetector<'a> {
         let mut result = Vec::new();
         for community in components {
             if community.len() > self.max_cluster_size {
-                let mut ids: Vec<String> = community.into_iter().collect();
+                let ids: Vec<String> = community.into_iter().collect();
                 let mut start = 0;
                 while start < ids.len() {
                     let end = (start + self.max_cluster_size).min(ids.len());
@@ -254,7 +254,7 @@ impl<'a> CommunityDetector<'a> {
     ///
     /// This is kept private and unused directly in `detect` because the Rust
     /// version already uses a simple connected\-components approach.
-    fn fallback_detect(
+    pub fn fallback_detect(
         &self,
         nodes: &[MemoryNode],
         edges: &[MemoryEdge],
@@ -327,7 +327,7 @@ impl<'a> CommunityDetector<'a> {
             }
 
             let summary = if !community_nodes.is_empty() {
-                let mut names: Vec<String> = community_nodes
+                let names: Vec<String> = community_nodes
                     .iter()
                     .take(5)
                     .map(|n| n.name.clone())
