@@ -6,7 +6,7 @@ use uuid::Uuid;
 
 use crate::types::cluster::MemoryCluster;
 use crate::types::edge::MemoryEdge;
-use crate::types::enums::{MemoryImportance, MemoryState};
+pub(crate) use crate::types::enums::{MemoryImportance, MemoryState};
 use crate::types::node::MemoryNode;
 
 /// Memory \- Container for the knowledge graph.

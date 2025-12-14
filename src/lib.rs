@@ -1,5 +1,6 @@
 pub mod types;
 
-mod adapters;
-mod chunking;
-mod graph;
+pub mod adapters;
+pub mod chunking;
+pub mod graph;
+pub mod retrieval;
