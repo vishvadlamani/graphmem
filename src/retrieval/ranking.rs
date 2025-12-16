@@ -157,13 +157,13 @@ impl Ranking {
         let importance = (node.importance.value() as f64) / 10.0;
 
         // Calculate recency (0-1)
-        let recency = self._recency_score(node.accessed_at.into(), current_time, 168.0);
+        let recency = self.recency_score(node.accessed_at.into(), current_time, 168.0);
 
-        // Safely convert `i64` access_count -> `i32` for _frequency_score
+        // Safely convert `i64` access_count -> `i32` for frequency_score
         let access_count_i32 = node.access_count.clamp(i32::MIN as i64, i32::MAX as i64) as i32;
 
         // Calculate frequency (0-1)
-        let frequency = self._frequency_score(access_count_i32, 50);
+        let frequency = self.frequency_score(access_count_i32, 50);
 
         // Weighted combination
         let score = self.similarity_weight * similarity
@@ -200,7 +200,7 @@ impl Ranking {
     /// # Returns
     ///
     /// A recency score in the \[0.0, 1.0\] range.
-    pub fn _recency_score(
+    pub fn recency_score(
         &self,
         accessed_at: SystemTime,
         current_time: SystemTime,
@@ -240,7 +240,7 @@ impl Ranking {
     ///
     /// A frequency score in the \[0.0, 1.0\] range. Returns 0\.0 when `access_count` is
     /// less than or equal to 0\.
-    pub fn _frequency_score(&self, access_count: i32, saturation: i32) -> f64 {
+    pub fn frequency_score(&self, access_count: i32, saturation: i32) -> f64 {
         if access_count <= 0 {
             return 0.0;
         }
@@ -330,7 +330,7 @@ impl Ranking {
     ///
     /// - `relevance` is the original ranking score of the node.
     /// - `max_sim` is the maximum similarity between the candidate and any of the
-    ///   already selected nodes (computed via [`Ranking::_entity_similarity`]).
+    ///   already selected nodes (computed via [`Ranking::entity_similarity`]).
     /// - `diversity_weight` controls the tradeoff between relevance and diversity.
     ///
     /// Higher `diversity_weight` values emphasize diversity more strongly.
@@ -374,7 +374,7 @@ impl Ranking {
                 // Calculate max similarity to already selected
                 let mut max_sim: f64 = 0.0;
                 for (sel_node, _) in &selected {
-                    let sim = self._entity_similarity(node, sel_node);
+                    let sim = self.entity_similarity(node, sel_node);
                     if sim > max_sim {
                         max_sim = sim;
                     }
@@ -427,7 +427,7 @@ impl Ranking {
     ///
     /// A similarity score in the \[0.0, 1.0\] range reflecting both type and alias
     /// overlap between the nodes.
-    pub fn _entity_similarity(&self, a: &MemoryNode, b: &MemoryNode) -> f64 {
+    pub fn entity_similarity(&self, a: &MemoryNode, b: &MemoryNode) -> f64 {
         // Type similarity
         let type_sim = if a.entity_type == b.entity_type {
             1.0

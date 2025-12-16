@@ -116,15 +116,15 @@ impl MemoryDecay {
         let mut events: Vec<EvolutionEvent> = Vec::new();
 
         // Decay nodes
-        let node_events = self._decay_nodes(memory, current_time);
+        let node_events = self.decay_nodes(memory, current_time);
         events.extend(node_events);
 
         // Decay edges
-        let edge_events = self._decay_edges(memory, current_time);
+        let edge_events = self.decay_edges(memory, current_time);
         events.extend(edge_events);
 
         // Priority-based conflict resolution
-        let conflict_events = self._resolve_conflicts(memory);
+        let conflict_events = self.resolve_conflicts(memory);
         events.extend(conflict_events);
 
         events
@@ -142,7 +142,7 @@ impl MemoryDecay {
     ///
     /// This method mutates the edges in `memory` and returns a vector of
     /// `EvolutionEvent` describing all conflict resolutions performed.
-    fn _resolve_conflicts(&self, memory: &mut Memory) -> Vec<EvolutionEvent> {
+    fn resolve_conflicts(&self, memory: &mut Memory) -> Vec<EvolutionEvent> {
         use std::collections::HashMap;
 
         let mut events: Vec<EvolutionEvent> = Vec::new();
@@ -258,7 +258,7 @@ impl MemoryDecay {
     /// It mutates the nodes stored in `memory` and returns a list of
     /// `EvolutionEvent` that describe archiving, deletion, and importance
     /// adjustments.
-    fn _decay_nodes(
+    fn decay_nodes(
         &mut self,
         memory: &mut Memory,
         current_time: chrono::DateTime<Utc>,
@@ -403,7 +403,7 @@ impl MemoryDecay {
     ///
     /// It mutates edges within `memory` and returns a list of `EvolutionEvent`
     /// for weakening and deletion operations.
-    fn _decay_edges(
+    fn decay_edges(
         &self,
         memory: &mut Memory,
         current_time: chrono::DateTime<Utc>,

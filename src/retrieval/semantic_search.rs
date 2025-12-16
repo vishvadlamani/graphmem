@@ -42,12 +42,12 @@ pub struct SemanticSearch {
 
     /// In\-memory index mapping node IDs to their embedding vectors.
     /// This is the core data structure used for vector similarity search.
-    _index: HashMap<String, Vec<f32>>,
+    index: HashMap<String, Vec<f32>>,
 
     /// Lookup map from node IDs to full `MemoryNode` instances. This is
     /// used for scoring (importance, recency, access count) and for
     /// applying metadata filters during search.
-    _node_lookup: HashMap<String, MemoryNode>,
+    node_lookup: HashMap<String, MemoryNode>,
 }
 
 impl SemanticSearch {
@@ -76,8 +76,8 @@ impl SemanticSearch {
             embedding_adapter,
             top_k: top_k.unwrap_or(default_top_k),
             min_similarity: min_similarity.unwrap_or(default_min_similarity),
-            _index: HashMap::new(),
-            _node_lookup: HashMap::new(),
+            index: HashMap::new(),
+            node_lookup: HashMap::new(),
         }
     }
 
@@ -101,8 +101,8 @@ impl SemanticSearch {
     pub fn index_nodes(&mut self, nodes: Vec<MemoryNode>) {
         for node in nodes.into_iter() {
             if let Some(embedding) = node.embedding.clone() {
-                self._index.insert(node.id.clone(), embedding);
-                self._node_lookup.insert(node.id.clone(), node);
+                self.index.insert(node.id.clone(), embedding);
+                self.node_lookup.insert(node.id.clone(), node);
             } else if let Some(adapter) = &self.embedding_adapter {
                 let text = if let Some(desc) = &node.description {
                     if !desc.is_empty() {
@@ -117,11 +117,9 @@ impl SemanticSearch {
                 let mut node_cloned = node;
                 // direct call instead of `catch_unwind`
                 if let Some(embedding) = adapter.embed_text(&text) {
-                    self._index
-                        .insert(node_cloned.id.clone(), embedding.clone());
+                    self.index.insert(node_cloned.id.clone(), embedding.clone());
                     node_cloned.embedding = Some(embedding);
-                    self._node_lookup
-                        .insert(node_cloned.id.clone(), node_cloned);
+                    self.node_lookup.insert(node_cloned.id.clone(), node_cloned);
                 }
             }
         }
@@ -173,7 +171,7 @@ impl SemanticSearch {
         let effective_top_k = top_k.unwrap_or(self.top_k);
         let effective_min_similarity = min_similarity.unwrap_or(self.min_similarity);
 
-        if self._index.is_empty() {
+        if self.index.is_empty() {
             return Vec::new();
         }
 
@@ -190,11 +188,11 @@ impl SemanticSearch {
 
         let mut results: Vec<(MemoryNode, f32)> = Vec::new();
 
-        for (node_id, node_vector) in self._index.iter() {
-            let similarity = self._cosine_similarity(&query_vector, node_vector);
+        for (node_id, node_vector) in self.index.iter() {
+            let similarity = self.cosine_similarity(&query_vector, node_vector);
 
             let mut alias_boost: f32 = 0.0;
-            let node_opt = self._node_lookup.get(node_id);
+            let node_opt = self.node_lookup.get(node_id);
 
             if let Some(node) = node_opt {
                 if query_text.is_some() {
@@ -245,7 +243,7 @@ impl SemanticSearch {
 
                 if effective_similarity >= effective_min_similarity {
                     if let Some(ref f) = filters {
-                        if !self._matches_filters(node, f) {
+                        if !self.matches_filters(node, f) {
                             continue;
                         }
                     }
@@ -396,7 +394,7 @@ impl SemanticSearch {
                 break;
             }
             let entity_vector = &entity_embeddings[i];
-            let similarity = self._cosine_similarity(&query_vector, entity_vector);
+            let similarity = self.cosine_similarity(&query_vector, entity_vector);
             scored.push((name.clone(), similarity));
         }
 
@@ -427,7 +425,7 @@ impl SemanticSearch {
     /// Cosine similarity value in the range \[0\.0, 1\.0\] when both
     /// vectors are non\-zero, or `0.0` when at least one vector has
     /// zero norm.
-    fn _cosine_similarity(&self, a: &Vec<f32>, b: &Vec<f32>) -> f32 {
+    fn cosine_similarity(&self, a: &Vec<f32>, b: &Vec<f32>) -> f32 {
         let mut norm_a: f32 = 0.0;
         let mut norm_b: f32 = 0.0;
         let mut dot: f32 = 0.0;
@@ -472,7 +470,7 @@ impl SemanticSearch {
     /// # Returns
     ///
     /// `true` if the node satisfies all filters, `false` otherwise.
-    fn _matches_filters(&self, node: &MemoryNode, filters: &HashMap<String, String>) -> bool {
+    fn matches_filters(&self, node: &MemoryNode, filters: &HashMap<String, String>) -> bool {
         for (key, value) in filters.iter() {
             let key = key.as_str();
             if key == "entity_type" {
@@ -504,7 +502,7 @@ impl SemanticSearch {
     /// map. After this call, no nodes will be returned by search
     /// operations until new nodes are indexed.
     pub fn clear_index(&mut self) {
-        self._index.clear();
-        self._node_lookup.clear();
+        self.index.clear();
+        self.node_lookup.clear();
     }
 }

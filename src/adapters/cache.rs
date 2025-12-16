@@ -60,12 +60,7 @@ pub trait CacheAdapter: Send + Sync {
     fn get_embedding(&self, text_hash: &str) -> Option<Vec<f32>>;
 
     /// Cache an embedding.
-    fn cache_embedding(
-        &self,
-        text_hash: &str,
-        embedding: &[f32],
-        ttl: u64,
-    ) -> Result<bool>;
+    fn cache_embedding(&self, text_hash: &str, embedding: &[f32], ttl: u64) -> Result<bool>;
 
     /// Get cached search results.
     fn get_search_result(

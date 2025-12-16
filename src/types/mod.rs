@@ -9,3 +9,4 @@ pub mod events;
 pub mod memory;
 pub mod node;
 pub mod query;
+mod test;

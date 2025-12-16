@@ -73,6 +73,31 @@ pub struct MemoryNode {
     pub memory_id: Option<String>,
 }
 
+impl Default for MemoryNode {
+    fn default() -> Self {
+        let now: DateTime<Utc> = Utc::now();
+
+        MemoryNode {
+            id: String::new(),
+            name: String::new(),
+            entity_type: String::new(),
+            properties: JsonMap::<String, JsonValue>::new(),
+            description: None,
+            canonical_name: None,
+            aliases: HashSet::new(),
+            embedding: None,
+            importance: MemoryImportance::MEDIUM,
+            state: MemoryState::ACTIVE,
+            created_at: now,
+            updated_at: now,
+            accessed_at: now,
+            access_count: 0,
+            user_id: None,
+            memory_id: None,
+        }
+    }
+}
+
 impl MemoryNode {
     /// Create a new instance.
     ///
@@ -125,7 +150,7 @@ impl MemoryNode {
         };
 
         if node.id.is_empty() {
-            node.id = node._generate_id();
+            node.id = node.generate_id();
         }
         if node.canonical_name.is_none() {
             node.canonical_name = Some(node.name.clone());
@@ -137,7 +162,7 @@ impl MemoryNode {
     /// Generate deterministic ID from name and type.
     ///
     /// Uses SHA-256 over `"{name}:{entity_type}"` and keeps the first 16 hex chars.
-    fn _generate_id(&self) -> String {
+    fn generate_id(&self) -> String {
         let content = format!("{}:{}", self.name, self.entity_type);
         let mut hasher = Sha256::new();
         hasher.update(content.as_bytes());
@@ -336,10 +361,7 @@ impl MemoryNode {
 
         let description = get_string(&data, "description");
         let canonical_name = get_string(&data, "canonical_name");
-        let mut aliases = get_aliases(&data, "aliases");
-        if !name.is_empty() {
-            aliases.insert(name.clone());
-        }
+        let aliases = get_aliases(&data, "aliases");
 
         let embedding = get_f32_vec(&data, "embedding");
 
@@ -385,7 +407,7 @@ impl MemoryNode {
         };
 
         if node.id.is_empty() {
-            node.id = node._generate_id();
+            node.id = node.generate_id();
         }
         if node.canonical_name.is_none() {
             node.canonical_name = Some(node.name.clone());

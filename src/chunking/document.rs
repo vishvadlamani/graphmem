@@ -185,7 +185,7 @@ impl DocumentChunker {
         if self.respect_paragraphs {
             let paragraphs: Vec<&str> = self.paragraph_pattern.split(text).collect();
             if paragraphs.len() > 1 {
-                return self._chunk_by_units(
+                return self.chunk_by_units(
                     paragraphs.iter().map(|s| (*s).to_string()).collect(),
                     source_id,
                     metadata,
@@ -198,7 +198,7 @@ impl DocumentChunker {
         if self.respect_sentences {
             let sentences: Vec<&str> = self.sentence_endings.split(text).collect();
             if sentences.len() > 1 {
-                return self._chunk_by_units(
+                return self.chunk_by_units(
                     sentences.iter().map(|s| (*s).to_string()).collect(),
                     source_id,
                     metadata,
@@ -208,7 +208,7 @@ impl DocumentChunker {
         }
 
         // Fall back to character-based chunking
-        self._chunk_by_characters(text.to_string(), source_id, metadata)
+        self.chunk_by_characters(text.to_string(), source_id, metadata)
     }
 
     /// Chunk by semantic units (paragraphs or sentences).
@@ -227,7 +227,7 @@ impl DocumentChunker {
     ///
     /// Returns:
     /// * `Vec<DocumentChunk>` produced from the supplied units.
-    pub fn _chunk_by_units(
+    fn chunk_by_units(
         &self,
         units: Vec<String>,
         source_id: Option<String>,
@@ -271,7 +271,7 @@ impl DocumentChunker {
                 chunk_index += 1;
 
                 // Start new chunk with overlap
-                let overlap_text = self._get_overlap(&current_chunk);
+                let overlap_text = self.get_overlap(&current_chunk);
                 let overlap_len = overlap_text.len();
                 current_start = current_start + current_chunk.len() - overlap_len;
 
@@ -326,7 +326,7 @@ impl DocumentChunker {
     ///
     /// Returns:
     /// * `Vec<DocumentChunk>` produced from the character\-based splitting.
-    pub fn _chunk_by_characters(
+    pub fn chunk_by_characters(
         &self,
         text: String,
         source_id: Option<String>,
@@ -405,7 +405,7 @@ impl DocumentChunker {
     ///
     /// Returns:
     /// * `String` representing the overlap content to prepend to the next chunk.
-    pub fn _get_overlap(&self, text: &str) -> String {
+    pub fn get_overlap(&self, text: &str) -> String {
         if text.len() <= self.chunk_overlap {
             return text.to_string();
         }

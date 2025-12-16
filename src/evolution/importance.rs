@@ -128,10 +128,10 @@ impl ImportanceScorer {
 
         // 1\. Convert `DateTime<Utc>` to `SystemTime`
         let accessed_at_sys: SystemTime = node.accessed_at.into();
-        let f1_recency = self.recency_score(accessed_at_sys, current_time, 30.0);
+        let f1_recency = self.recency_score(accessed_at_sys, current_time, None);
 
         // 2\. Cast `i64` to `i32`
-        let f2_frequency = self.frequency_score(node.access_count as i32, 100);
+        let f2_frequency = self.frequency_score(node.access_count as i32, None);
 
         let f3_pagerank = self.pagerank_score(&node.id, all_nodes, all_edges);
 
@@ -161,10 +161,11 @@ impl ImportanceScorer {
     /// The output is always in the \[0\.0, 1\.0\] range.
     pub fn recency_score(
         &self,
-        accessed_at: std::time::SystemTime,
-        current_time: std::time::SystemTime,
-        half_life_days: f64,
+        accessed_at: SystemTime,
+        current_time: SystemTime,
+        half_life_days: Option<f64>,
     ) -> f64 {
+        let half_life_days = half_life_days.unwrap_or(30.0);
         let age = current_time
             .duration_since(accessed_at)
             .unwrap_or_else(|_| std::time::Duration::from_secs(0));
@@ -185,7 +186,8 @@ impl ImportanceScorer {
     /// * `saturation_point` is the count at which the score reaches 1\.0
     ///
     /// The output is always in the \[0\.0, 1\.0\] range.
-    pub fn frequency_score(&self, access_count: i32, saturation_point: i32) -> f64 {
+    pub fn frequency_score(&self, access_count: i32, saturation_point: Option<i32>) -> f64 {
+        let saturation_point = saturation_point.unwrap_or(100);
         if access_count <= 0 {
             return 0.0;
         }
@@ -410,10 +412,10 @@ impl ImportanceScorer {
 
         // 1\. Convert `DateTime<Utc>` to `SystemTime`
         let accessed_at_sys: SystemTime = edge.accessed_at.into();
-        let recency = self.recency_score(accessed_at_sys, current_time, 30.0);
+        let recency = self.recency_score(accessed_at_sys, current_time, None);
 
         // 2\. Cast `i64` to `i32`
-        let frequency = self.frequency_score(edge.access_count as i32, 100);
+        let frequency = self.frequency_score(edge.access_count as i32, None);
 
         let weight_factor = (edge.weight / 5.0).min(1.0);
         let confidence_factor = edge.confidence;

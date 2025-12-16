@@ -78,6 +78,32 @@ pub struct MemoryEdge {
     pub valid_until: Option<DateTime<Utc>>,
 }
 
+impl Default for MemoryEdge {
+    fn default() -> Self {
+        let now: DateTime<Utc> = Utc::now();
+
+        MemoryEdge {
+            id: String::new(),
+            source_id: String::new(),
+            target_id: String::new(),
+            relation_type: String::new(),
+            properties: JsonMap::<String, JsonValue>::new(),
+            description: None,
+            weight: 1.0,
+            confidence: 1.0,
+            importance: MemoryImportance::MEDIUM,
+            state: MemoryState::ACTIVE,
+            created_at: now,
+            updated_at: now,
+            accessed_at: now,
+            access_count: 0,
+            memory_id: None,
+            valid_from: None,
+            valid_until: None,
+        }
+    }
+}
+
 impl MemoryEdge {
     /// Create a new edge instance.
     ///

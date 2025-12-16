@@ -61,6 +61,17 @@ pub struct Memory {
 }
 
 impl Memory {
+    /// Convenience constructor used by tests: `Memory::new(Some("id".to_string()))`
+    pub fn init(id: Option<String>) -> Self {
+        Memory::new(
+            id, None, // name
+            None, // description
+            None, // importance
+            None, // state
+            None, // metadata
+            None, // parent_id
+        )
+    }
     /// Create a new memory instance.
     ///
     /// If `id` is empty, a random UUID is generated.
@@ -322,5 +333,20 @@ impl Memory {
             version,
             parent_id,
         }
+    }
+    /// Get a reference to a node by id.
+    pub fn get_node(&self, id: &str) -> Option<&MemoryNode> {
+        self.nodes.get(id)
+    }
+
+    /// Get neighbor node ids for a given source node id.
+    ///
+    /// Neighbors are all target ids of edges whose `source_id` matches `node_id`.
+    pub fn get_neighbors(&self, node_id: &str) -> Vec<String> {
+        self.edges
+            .values()
+            .filter(|edge| edge.source_id == node_id)
+            .map(|edge| edge.target_id.clone())
+            .collect()
     }
 }
