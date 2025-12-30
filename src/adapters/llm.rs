@@ -12,6 +12,7 @@
 //! This is NOT part of core - it's the interface that infrastructure implements.
 
 use std::error::Error;
+use std::pin::Pin;
 
 /// Result type used by LLM adapter operations.
 pub type Result<T> = std::result::Result<T, Box<dyn Error + Send + Sync>>;
@@ -32,7 +33,12 @@ pub trait LLMAdapter: Send + Sync {
     /// * `max_tokens` \- Maximum tokens in response
     ///
     /// Returns generated text completion.
-    fn complete(&self, prompt: &str, temperature: f64, max_tokens: usize) -> Result<String>;
+    fn complete<'a>(
+        &'a mut self,
+        prompt: &'a str,
+        temperature: f64,
+        max_tokens: usize,
+    ) -> Pin<Box<dyn Future<Output = Result<String>> + Send + 'a>>;
 
     /// Generate chat completion.
     ///
@@ -41,10 +47,10 @@ pub trait LLMAdapter: Send + Sync {
     /// * `max_tokens` \- Maximum tokens in response
     ///
     /// Returns generated response text.
-    fn chat(
-        &self,
+    fn chat<'a>(
+        &'a mut self,
         messages: Vec<std::collections::HashMap<String, String>>,
         temperature: f64,
         max_tokens: usize,
-    ) -> Result<String>;
+    ) -> Pin<Box<dyn Future<Output = Result<String>> + Send + 'a>>;
 }

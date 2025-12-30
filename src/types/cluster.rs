@@ -77,6 +77,27 @@ impl MemoryCluster {
         }
     }
 
+    pub fn init(
+        id: i32,
+        entities: Vec<String>,
+        summary: String,
+        metadata: Option<JsonMap<String, JsonValue>>,
+    ) -> Self {
+        MemoryCluster {
+            id,
+            summary,
+            entities,
+            edges: Vec::new(),
+            importance: MemoryImportance::MEDIUM,
+            coherence_score: 0.0,
+            density: 0.0,
+            created_at: Utc::now(),
+            updated_at: Utc::now(),
+            memory_id: None,
+            metadata: metadata.unwrap_or_default(),
+        }
+    }
+
     /// Convert to dictionary for storage/serialization.
     pub fn to_dict(&self) -> JsonMap<String, JsonValue> {
         let mut map = JsonMap::new();

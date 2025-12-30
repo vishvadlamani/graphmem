@@ -159,6 +159,47 @@ impl MemoryNode {
         node
     }
 
+    pub fn init(
+        id: String,
+        user_id: Option<String>,
+        name: String,
+        entity_type: String,
+        description: Option<String>,
+        importance: Option<MemoryImportance>,
+        access_count: Option<i64>,
+        accessed_at: Option<String>,
+        created_at: Option<String>,
+        embedding: Option<Vec<f32>>,
+        properties: Option<JsonMap<String, JsonValue>>,
+    ) -> Self {
+        let created_at_dt = created_at
+            .and_then(|s| DateTime::parse_from_rfc3339(&s).ok())
+            .map(|dt| dt.with_timezone(&Utc));
+
+        let accessed_at_dt = accessed_at
+            .and_then(|s| DateTime::parse_from_rfc3339(&s).ok())
+            .map(|dt| dt.with_timezone(&Utc));
+
+        MemoryNode::new(
+            id,
+            name,
+            entity_type,
+            properties,
+            description,
+            None,
+            None,
+            embedding,
+            importance,
+            None,
+            created_at_dt,
+            None,
+            accessed_at_dt,
+            access_count,
+            user_id,
+            None,
+        )
+    }
+
     /// Generate deterministic ID from name and type.
     ///
     /// Uses SHA-256 over `"{name}:{entity_type}"` and keeps the first 16 hex chars.

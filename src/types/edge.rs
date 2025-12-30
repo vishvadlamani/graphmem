@@ -157,6 +157,48 @@ impl MemoryEdge {
         edge
     }
 
+    pub fn init(
+        id: String,
+        source_id: String,
+        target_id: String,
+        relation_type: String,
+        description: Option<String>,
+        weight: Option<f32>,
+        confidence: Option<f32>,
+        valid_from: Option<DateTime<Utc>>,
+        valid_until: Option<DateTime<Utc>>,
+        created_at: Option<DateTime<Utc>>,
+        properties: Option<JsonMap<String, JsonValue>>,
+    ) -> Self {
+        let now = Utc::now();
+
+        let mut edge = MemoryEdge {
+            id,
+            source_id,
+            target_id,
+            relation_type,
+            properties: properties.unwrap_or_default(),
+            description,
+            weight:  weight.unwrap_or(1.0) as f64,
+            confidence: confidence.unwrap_or(1.0) as f64,
+            importance: MemoryImportance::MEDIUM,
+            state: MemoryState::ACTIVE,
+            created_at: created_at.unwrap_or(now),
+            updated_at: now,
+            accessed_at: now,
+            access_count: 0,
+            memory_id: None,
+            valid_from,
+            valid_until,
+        };
+
+        if edge.id.is_empty() {
+            edge.id = edge.generate_id();
+        }
+
+        edge
+    }
+
     /// Generate deterministic ID from endpoints and relation.
     ///
     /// Uses SHA\-256 over `"{source_id}:{relation_type}:{target_id}"` and

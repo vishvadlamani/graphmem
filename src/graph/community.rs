@@ -21,7 +21,7 @@ use crate::types::{
 /// \- `label_propagation`: falls back to the same behavior
 pub struct CommunityDetector<'a> {
     /// Optional LLM adapter for summary generation.
-    pub llm_adapter: Option<&'a dyn LLMAdapter>,
+    pub llm_adapter: Option<&'a mut dyn LLMAdapter>,
     /// Maximum entities per cluster.
     pub max_cluster_size: usize,
     /// Minimum entities per cluster.
@@ -38,7 +38,7 @@ impl<'a> CommunityDetector<'a> {
     /// * `min_cluster_size` \- Minimum entities per cluster
     /// * `algorithm` \- Community detection algorithm name
     pub fn new(
-        llm_adapter: Option<&'a dyn LLMAdapter>,
+        llm_adapter: Option<&'a mut dyn LLMAdapter>,
         max_cluster_size: usize,
         min_cluster_size: usize,
         algorithm: String,
@@ -59,8 +59,8 @@ impl<'a> CommunityDetector<'a> {
     ///
     /// Returns:
     ///   List of detected communities with summaries.
-    pub fn detect(
-        &self,
+    pub async fn detect(
+        &mut self,
         nodes: &[MemoryNode],
         edges: &[MemoryEdge],
         memory_id: &str,
@@ -124,7 +124,7 @@ impl<'a> CommunityDetector<'a> {
                 }
             }
 
-            let summary = self.generate_summary(&community_nodes, &community_edges);
+            let summary = self.generate_summary(&community_nodes, &community_edges).await;
 
             let coherence = self.calculate_coherence(&community, &adj);
             let density = self.calculate_density(&community, &adj);
@@ -359,13 +359,13 @@ impl<'a> CommunityDetector<'a> {
     }
 
     /// Generate summary for a community.
-    fn generate_summary(&self, nodes: &[&MemoryNode], edges: &[&MemoryEdge]) -> String {
+    async fn generate_summary(&mut self, nodes: &[&MemoryNode], edges: &[&MemoryEdge]) -> String {
         if nodes.is_empty() {
             return "Empty community".to_string();
         }
 
         if self.llm_adapter.is_some() {
-            return self.llm_generate_summary(nodes, edges);
+            return self.llm_generate_summary(nodes, edges).await;
         }
 
         let names: Vec<String> = nodes.iter().take(5).map(|n| n.name.clone()).collect();
@@ -382,7 +382,7 @@ impl<'a> CommunityDetector<'a> {
     }
 
     /// Use LLM to generate summary.
-    fn llm_generate_summary(&self, nodes: &[&MemoryNode], edges: &[&MemoryEdge]) -> String {
+    async fn llm_generate_summary(&mut self, nodes: &[&MemoryNode], edges: &[&MemoryEdge]) -> String {
         let mut entity_descriptions = Vec::new();
         for node in nodes.iter().take(10) {
             let desc = node.description.as_deref().unwrap_or("no description");
@@ -418,8 +418,8 @@ impl<'a> CommunityDetector<'a> {
             entities_block, relationships_block
         );
 
-        if let Some(llm) = self.llm_adapter {
-            match llm.complete(&prompt, 0.1, 4000) {
+        if let Some(llm) = self.llm_adapter.as_mut() {
+            match llm.complete(&prompt, 0.1, 4000).await {
                 Ok(text) => text.trim().to_string(),
                 Err(_) => {
                     let names: Vec<String> = nodes.iter().take(5).map(|n| n.name.clone()).collect();
