@@ -124,7 +124,9 @@ impl<'a> CommunityDetector<'a> {
                 }
             }
 
-            let summary = self.generate_summary(&community_nodes, &community_edges).await;
+            let summary = self
+                .generate_summary(&community_nodes, &community_edges)
+                .await;
 
             let coherence = self.calculate_coherence(&community, &adj);
             let density = self.calculate_density(&community, &adj);
@@ -382,7 +384,11 @@ impl<'a> CommunityDetector<'a> {
     }
 
     /// Use LLM to generate summary.
-    async fn llm_generate_summary(&mut self, nodes: &[&MemoryNode], edges: &[&MemoryEdge]) -> String {
+    async fn llm_generate_summary(
+        &mut self,
+        nodes: &[&MemoryNode],
+        edges: &[&MemoryEdge],
+    ) -> String {
         let mut entity_descriptions = Vec::new();
         for node in nodes.iter().take(10) {
             let desc = node.description.as_deref().unwrap_or("no description");

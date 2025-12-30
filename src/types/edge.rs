@@ -179,7 +179,7 @@ impl MemoryEdge {
             relation_type,
             properties: properties.unwrap_or_default(),
             description,
-            weight:  weight.unwrap_or(1.0) as f64,
+            weight: weight.unwrap_or(1.0) as f64,
             confidence: confidence.unwrap_or(1.0) as f64,
             importance: MemoryImportance::MEDIUM,
             state: MemoryState::ACTIVE,
